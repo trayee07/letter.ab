@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Congratulations Abhinay!</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box;}
+  body {
+    font-family: 'Orbitron', sans-serif;
+    background: #a2d5f2; /* pastel sky */
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .title {
+  position: fixed;
+  top: 60px;  /* moved down from 20px */
+  width: 100%;
+  text-align: center;
+  font-size: 3rem;
+  font-weight: bold;
+  color: navy;
+  text-shadow: 2px 2px white;
+  z-index: 10;
+}
+
+  
+
+  .letter-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    width: 85%;
+    max-width: 800px;
+    padding: 40px 50px;
+    font-size: 1.3rem;
+    line-height: 1.7;
+    background: rgba(255,255,255,0.85);
+    border-radius: 25px;
+    box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+    min-height: 300px;
+  }
+
+  #next-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 30px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: bold;
+    background: navy;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  #next-btn:hover { background: darkred; }
+
+  .typewriter {
+    white-space: pre-wrap;
+    overflow: hidden;
+    border-right: 2px solid navy;
+    padding-right: 5px;
+  }
+
+  .flying {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    width: 120px; /* bigger objects */
+    height: auto;
+  }
+
+  .cloud {
+    position: absolute;
+    z-index: 1;
+    width: 250px;
+    height: auto;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<h1 class="title">Congratulations Abhinay!</h1>
+
+<div class="letter-container">
+  <p id="letter-text" class="typewriter"></p>
+</div>
+
+<button id="next-btn">Next →</button>
+
+<audio id="bg-music" loop>
+  <source src="music.mp3" type="audio/mp3">
+</audio>
+
+
+
+<script>
+// ===== Letter Pages =====
+const pages = [
+"Day 1300 in the upside down. Look how far you've come!",
+"You’re definitely not the same boy I first met in school. We’ve had so many conversations, spent so many minutes on the most random things, but I never imagined your passions would be sky-high (literally).",
+"I'm sure you've heard all this already, I'm sure every friend of yours is super proud and impressed rn. But here's something from the bottom of my heart.",
+"For all the hours you’ve put in, all the effort you’ve poured into doing what you love, I hope you get back just as much. I really admire your dedication, and I hope you never lose that spark. I’m so proud of you, and I can only imagine how much happiness you’ve brought to your family too.",
+"Please don’t ever lose your dreams, your passions, your kindness; everything that makes you, you.",
+"I hope life brings you more beautiful things. Things you love, things you admire. Moments that you wish last forever, moments that matter. You deserve a sky full of them.",
+"Like we know- the bee flies anyway; so will you. Let's see where the wind takes you :)",
+"Love you loadss!",
+"Trayee :)"
+];
+
+let pageIndex = 0;
+const letterText = document.getElementById("letter-text");
+const nextBtn = document.getElementById("next-btn");
+
+// ===== Typewriter with cursor =====
+function typeWriter(text, i=0){
+  if(i < text.length){
+    letterText.textContent += text.charAt(i);
+    setTimeout(()=>typeWriter(text,i+1), 30);
+  } else {
+    letterText.style.borderRight = '2px solid navy';
+  }
+}
+
+function showPage(index){
+  letterText.textContent = '';
+  typeWriter(pages[index]);
+}
+
+nextBtn.addEventListener("click", ()=>{
+  pageIndex++;
+  if(pageIndex < pages.length){
+    showPage(pageIndex);
+  } else {
+    nextBtn.innerText = "🎉 Done";
+    nextBtn.disabled = true;
+  }
+});
+
+showPage(pageIndex);
+// Play music on first click (avoids autoplay block)
+let musicPlayed = false;
+const music = document.getElementById('bg-music');
+
+nextBtn.addEventListener("click", ()=>{
+  if(!musicPlayed){
+    music.play();
+    music.volume = 0.3; // soft background
+    musicPlayed = true;
+  }
+
+  pageIndex++;
+  if(pageIndex < pages.length){
+    showPage(pageIndex);
+  } else {
+    nextBtn.innerText = "🎉 Done";
+    nextBtn.disabled = true;
+  }
+});
+
+
+// ===== Flying objects =====
+function createFlying(src, x, y){
+  const img = document.createElement('img');
+  img.src = src;
+  img.className = 'flying';
+  img.style.left = x+'px';
+  img.style.top = y+'px';
+  document.body.appendChild(img);
+  return {element: img, x: x, y: y};
+}
+
+// ===== Clouds =====
+const clouds = [];
+for(let i=0;i<8;i++){
+  clouds.push({...createFlying('cloud.png', Math.random()*window.innerWidth, Math.random()*window.innerHeight*0.5), speed: (Math.random()*0.3+0.2)*(Math.random()<0.5?-1:1)});
+}
+
+// ===== Bees =====
+const bees = [];
+for(let i=0;i<4;i++){
+  bees.push({...createFlying('bee1.png', -150 - i*200, 50 + Math.random()*window.innerHeight*0.5), speed: 1 + Math.random()*0.3});
+}
+for(let i=0;i<4;i++){
+  bees.push({...createFlying('bee2.png', window.innerWidth + 150 + i*200, 50 + Math.random()*window.innerHeight*0.5), speed: 1 + Math.random()*0.3});
+}
+
+// ===== Planes =====
+let plane1 = {...createFlying('plane1.png', -200, 150), speed: 1.5};
+let plane2 = {...createFlying('plane2.png', window.innerWidth + 200, 250), speed: 1.5};
+plane2.element.style.display = 'none'; // only one visible at a time
+
+// ===== Animation =====
+function animate(){
+  // Clouds
+  clouds.forEach(c=>{
+    c.x += c.speed;
+    if(c.speed>0 && c.x>window.innerWidth+250) c.x = -250;
+    if(c.speed<0 && c.x<-250) c.x = window.innerWidth+250;
+    c.element.style.left = c.x+'px';
+  });
+
+  // Bees
+  bees.forEach(b=>{
+    if(b.element.src.includes('bee1.png')){
+      b.x += b.speed;
+      if(b.x>window.innerWidth + 100) b.x = -100;
+    } else {
+      b.x -= b.speed;
+      if(b.x < -100) b.x = window.innerWidth + 100;
+    }
+    b.y += Math.sin(b.x/50)*0.5;
+    b.element.style.left = b.x+'px';
+    b.element.style.top = b.y+'px';
+  });
+
+  // Planes
+  if(plane1.element.style.display !== 'none'){
+    plane1.x += plane1.speed;
+    plane1.element.style.left = plane1.x+'px';
+    if(plane1.x>window.innerWidth + 200){
+      plane1.element.style.display='none';
+      plane2.element.style.display='block';
+      plane2.x = window.innerWidth + 200;
+    }
+  } else {
+    plane2.x -= plane2.speed;
+    plane2.element.style.left = plane2.x+'px';
+    if(plane2.x < -200){
+      plane2.element.style.display='none';
+      plane1.element.style.display='block';
+      plane1.x = -200;
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+// Set soft background volume
+const music = document.getElementById('bg-music');
+music.volume = 0.3; // volume from 0 (silent) to 1 (full)
+
+</script>
+</body>
+</html>
